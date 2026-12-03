@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Языки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, Roboto, sans-serif; background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #111); padding: 16px; }
+h1 { font-size: 22px; margin-bottom: 4px; }
+.sub { color: var(--tg-theme-hint-color, #888); margin-bottom: 16px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card { background: var(--tg-theme-secondary-bg-color, #f2f2f7); border-radius: 16px; padding: 18px 12px; text-align: center; }
+.card .flag { font-size: 36px; }
+.card .name { margin-top: 6px; font-weight: 600; }
+.lesson { background: var(--tg-theme-secondary-bg-color, #f2f2f7); border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.lock { opacity: .5; }
+.back { background: none; border: none; color: var(--tg-theme-link-color, #2481cc); font-size: 16px; margin-bottom: 12px; }
+.words { margin-top: 10px; }
+.word { padding: 10px 0; border-bottom: 1px solid rgba(128,128,128,.2); display: flex; justify-content: space-between; }
+.pay { width: 100%; padding: 14px; border: none; border-radius: 14px; background: var(--tg-theme-button-color, #2481cc); color: var(--tg-theme-button-text-color, #fff); font-size: 16px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+const FREE = 2;
+const IS_ADMIN = false;
+const LANGS = {
+  en: ["🇬🇧", "Английский"], pl: ["🇵🇱", "Польский"], lt: ["🇱🇹", "Литовский"],
+  de: ["🇩🇪", "Немецкий"], fr: ["🇫🇷", "Французский"], es: ["🇪🇸", "Испанский"],
+  it: ["🇮🇹", "Итальянский"]
+};
+const LESSONS = {
+  en: [[["Hello","Привет"],["Thank you","Спасибо"],["Please","Пожалуйста"],["Goodbye","До свидания"]],
+       [["Water","Вода"],["Bread","Хлеб"],["House","Дом"],["Friend","Друг"]],
+       [["Today","Сегодня"],["Tomorrow","Завтра"],["Yesterday","Вчера"],["Now","Сейчас"]]],
+  pl: [[["Cześć","Привет"],["Dziękuję","Спасибо"],["Proszę","Пожалуйста"],["Do widzenia","До свидания"]],
+       [["Woda","Вода"],["Chleb","Хлеб"],["Dom","Дом"],["Przyjaciel","Друг"]],
+       [["Dzisiaj","Сегодня"],["Jutro","Завтра"],["Wczoraj","Вчера"],["Teraz","Сейчас"]]],
+  lt: [[["Labas","Привет"],["Ačiū","Спасибо"],["Prašau","Пожалуйста"],["Iki","Пока"]],
+       [["Vanduo","Вода"],["Duona","Хлеб"],["Namas","Дом"],["Draugas","Друг"]],
+       [["Šiandien","Сегодня"],["Rytoj","Завтра"],["Vakar","Вчера"],["Dabar","Сейчас"]]],
+  de: [[["Hallo","Привет"],["Danke","Спасибо"],["Bitte","Пожалуйста"],["Tschüss","Пока"]],
+       [["Wasser","Вода"],["Brot","Хлеб"],["Haus","Дом"],["Freund","Друг"]],
+       [["Heute","Сегодня"],["Morgen","Завтра"],["Gestern","Вчера"],["Jetzt","Сейчас"]]],
+  fr: [[["Bonjour","Привет"],["Merci","Спасибо"],["S'il vous plaît","Пожалуйста"],["Au revoir","До свидания"]],
+       [["Eau","Вода"],["Pain","Хлеб"],["Maison","Дом"],["Ami","Друг"]],
+       [["Aujourd'hui","Сегодня"],["Demain","Завтра"],["Hier","Вчера"],["Maintenant","Сейчас"]]],
+  es: [[["Hola","Привет"],["Gracias","Спасибо"],["Por favor","Пожалуйста"],["Adiós","Пока"]],
+       [["Agua","Вода"],["Pan","Хлеб"],["Casa","Дом"],["Amigo","Друг"]],
+       [["Hoy","Сегодня"],["Mañana","Завтра"],["Ayer","Вчера"],["Ahora","Сейчас"]]],
+  it: [[["Ciao","Привет"],["Grazie","Спасибо"],["Prego","Пожалуйста"],["Arrivederci","До свидания"]],
+       [["Acqua","Вода"],["Pane","Хлеб"],["Casa","Дом"],["Amico","Друг"]],
+       [["Oggi","Сегодня"],["Domani","Завтра"],["Ieri","Вчера"],["Adesso","Сейчас"]]]
+};
+const app = document.getElementById("app");
+function showLangs() {
+  let h = "<h1>Выбери язык</h1><div class='sub'>Первые 2 урока бесплатны</div><div class='grid'>";
+  for (const k in LANGS) {
+    h += "<div class='card' onclick=\"showLessons('" + k + "')\"><div class='flag'>" + LANGS[k][0] + "</div><div class='name'>" + LANGS[k][1] + "</div></div>";
+  }
+  app.innerHTML = h + "</div>";
+}
+function showLessons(lang) {
+  let h = "<button class='back' onclick='showLangs()'>← Назад</button><h1>" + LANGS[lang][1] + "</h1><div class='sub'>Выбери урок</div>";
+  LESSONS[lang].forEach((l, i) => {
+    const n = i + 1;
+    const open = IS_ADMIN || n <= FREE;
+    h += "<div class='lesson " + (open ? "" : "lock") + "' onclick=\"openLesson('" + lang + "'," + n + ")\"><span>Урок " + n + "</span><span>" + (open ? "✅" : "🔒") + "</span></div>";
+  });
+  app.innerHTML = h;
+}
+function openLesson(lang, n) {
+  if (!(IS_ADMIN || n <= FREE)) {
+    app.innerHTML = "<button class='back' onclick=\"showLessons('" + lang + "')\">← Назад</button><h1>Нужна подписка</h1><div class='sub'>Урок доступен по подписке</div><button class='pay' onclick='tg.close()'>Оформить в боте</button>";
+    return;
+  }
+  let h = "<button class='back' onclick=\"showLessons('" + lang + "')\">← Назад</button><h1>Урок " + n + "</h1><div class='words'>";
+  LESSONS[lang][n - 1].forEach(w => {
+    h += "<div class='word'><b>" + w[0] + "</b><span>" + w[1] + "</span></div>";
+  });
+  app.innerHTML = h + "</div>";
+}
+showLangs();
+</script>
+</body>
+</html>
